@@ -1,9 +1,66 @@
 .card {
   position: relative;
   margin: 0;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.26);
-  border-radius: 6px;
-  padding: 1rem;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+  border-radius: 20px;
+  padding: 0;
   overflow: hidden;
-  background: white;
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.card:hover {
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+  transform: translateY(-4px);
+}
+
+.card--glass {
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: white;
+}
+
+.card--glass:hover {
+  background: rgba(255, 255, 255, 0.15);
+  border-color: rgba(255, 255, 255, 0.3);
+}
+
+.card--elevated {
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.15);
+}
+
+.card--elevated:hover {
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.2);
+  transform: translateY(-8px);
+}
+
+/* Card with padding for content */
+.card--padded {
+  padding: 2rem;
+}
+
+.card--padded-sm {
+  padding: 1.5rem;
+}
+
+.card--padded-lg {
+  padding: 3rem;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .card {
+    border-radius: 16px;
+  }
+  
+  .card--padded {
+    padding: 1.5rem;
+  }
+  
+  .card--padded-lg {
+    padding: 2rem;
+  }
 }

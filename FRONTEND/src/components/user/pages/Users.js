@@ -27,6 +27,30 @@ const Users = () => {
   return (
     <React.Fragment>
       <ErrorModal error={error} onClear={clearError} />
+      
+      {/* Modern Header */}
+      <div className="container">
+        <div className="text-center mb-4">
+          <h1 className="text-gradient" style={{ 
+            fontSize: '3rem', 
+            fontWeight: '800', 
+            marginBottom: '1rem',
+            fontFamily: 'Poppins, sans-serif'
+          }}>
+            🌍 Explore Places
+          </h1>
+          <p style={{ 
+            fontSize: '1.2rem', 
+            color: 'rgba(255, 255, 255, 0.9)',
+            maxWidth: '600px',
+            margin: '0 auto',
+            lineHeight: '1.6'
+          }}>
+            Discover amazing places shared by our community of travelers and explorers
+          </p>
+        </div>
+      </div>
+
       {isLoading && (
         <div className='center'>
           <LoadingSpinner />

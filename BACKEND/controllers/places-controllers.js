@@ -125,12 +125,15 @@ const createPlace = async (req, res, next) => {
   }
 
   const { title, description, address } = req.body;
+  console.log('Creating place with address:', address);
 
   // this might throw error.
   let coordinates;
   try {
     coordinates = await getCoordsForAddress(address);
+    console.log('Generated coordinates:', coordinates);
   } catch (error) {
+    console.error('Error in geocoding:', error);
     // forward error. return code after doesn't run.
     return next(error);
   }
@@ -156,6 +159,8 @@ const createPlace = async (req, res, next) => {
     // 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/10/Empire_State_Building_%28aerial_view%29.jpg/400px-Empire_State_Building_%28aerial_view%29.jpg', // => File Upload module, will be replaced with real image url
     creator: req.userData.userId,
   });
+
+  console.log('Created place object:', createdPlace);
 
   let user;
   try {
@@ -186,7 +191,9 @@ const createPlace = async (req, res, next) => {
     user.places.push(createdPlace);
     await user.save({ session: sess });
     await sess.commitTransaction(); // at this point changes are saved in db.
+    console.log('Place saved successfully with coordinates:', createdPlace.location);
   } catch (err) {
+    console.error('Error saving place:', err);
     // either db down or db validation failed.
     const error = new HttpError(
       'Creating a place failed, please try again.',
@@ -211,7 +218,7 @@ const updatePlace = async (req, res, next) => {
     );
   }
 
-  const { title, description } = req.body;
+  const { title, description, address } = req.body;
   const placeId = req.params.pid;
 
   let place;
@@ -231,11 +238,30 @@ const updatePlace = async (req, res, next) => {
     return next(error);
   }
 
+  // Update basic fields
   place.title = title;
   place.description = description;
 
+  // If address is provided and has changed, update coordinates
+  if (address && address !== place.address) {
+    console.log('Address changed, updating coordinates. Old:', place.address, 'New:', address);
+    
+    try {
+      const coordinates = await getCoordsForAddress(address);
+      console.log('New coordinates generated:', coordinates);
+      
+      place.address = address;
+      place.location = coordinates;
+    } catch (error) {
+      console.error('Error updating coordinates:', error);
+      // Continue with the update even if geocoding fails
+      place.address = address;
+    }
+  }
+
   try {
     await place.save();
+    console.log('Place updated successfully with new coordinates:', place.location);
   } catch (err) {
     const error = new HttpError(
       'Something went wrong, could not update place.',

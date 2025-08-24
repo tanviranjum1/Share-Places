@@ -7,8 +7,12 @@ const ImageUpload = (props) => {
   const [file, setFile] = useState();
   const [previewUrl, setPreviewUrl] = useState();
   const [isValid, setIsValid] = useState(false);
+  const [errorMessage, setErrorMessage] = useState('');
 
   const filePickerRef = useRef();
+
+  // File size limits (in bytes)
+  const MAX_FILE_SIZE = 500 * 1024; // 500KB to match backend
 
   useEffect(() => {
     if (!file) {
@@ -21,18 +25,55 @@ const ImageUpload = (props) => {
     fileReader.readAsDataURL(file);
   }, [file]);
 
+  const validateFile = (file) => {
+    // Check file size
+    if (file.size > MAX_FILE_SIZE) {
+      return {
+        isValid: false,
+        error: `File size must be less than ${MAX_FILE_SIZE / 1024}KB. Current size: ${(file.size / 1024).toFixed(1)}KB`
+      };
+    }
+
+    // Check file type
+    const validTypes = ['image/jpeg', 'image/jpg', 'image/png'];
+    if (!validTypes.includes(file.type)) {
+      return {
+        isValid: false,
+        error: 'Please select a valid image file (JPG, JPEG, or PNG)'
+      };
+    }
+
+    return { isValid: true, error: '' };
+  };
+
   const pickedHandler = (event) => {
     let pickedFile;
     let fileIsValid = isValid;
+
     if (event.target.files && event.target.files.length === 1) {
       pickedFile = event.target.files[0];
-      setFile(pickedFile);
-      setIsValid(true);
-      fileIsValid = true;
+      
+      // Validate the file
+      const validation = validateFile(pickedFile);
+      
+      if (validation.isValid) {
+        setFile(pickedFile);
+        setIsValid(true);
+        setErrorMessage('');
+        fileIsValid = true;
+      } else {
+        setFile(null);
+        setIsValid(false);
+        setErrorMessage(validation.error);
+        fileIsValid = false;
+      }
     } else {
+      setFile(null);
       setIsValid(false);
+      setErrorMessage('Please select exactly one image file');
       fileIsValid = false;
     }
+    
     props.onInput(props.id, pickedFile, fileIsValid);
   };
 
@@ -40,63 +81,6 @@ const ImageUpload = (props) => {
     filePickerRef.current.click();
   };
 
-  // const [file, setFile] = useState(); // initially undefined.
-  // const [previewUrl, setPreviewUrl] = useState(); // url of image preview.
-  // const [isValid, setIsValid] = useState(false);
-
-  // //    store value which survive rerender Cycle.
-  // //    useRef to establish connection to DOM Element.
-  // const filePickerRef = useRef();
-
-  // // trigger when new file.
-  // useEffect(() => {
-  //   // generate preview.
-  //   // no file.
-  //   if (!file) {
-  //     return;
-  //   }
-  //   // helps parse file.
-  //   const fileReader = new FileReader();
-  //   // convert file into readable or outputable image url.
-  //   // executes when fileReader reads new file or is done parsing a file.
-  //   fileReader.onload = () => {
-  //     setPreviewUrl(fileReader.result);
-  //   };
-  //   fileReader.readAsDataURL(file);
-  // }, [file]);
-
-  // // triggered when user picked a file.
-  // const pickHandler = (event) => {
-  //   let pickedFile;
-  //   let fileIsValid = isValid;
-  //   // to show preview of file and forward the file.
-  //   console.log(event.target);
-  //   // event.target.files holds the files that user selected if it's  native picker.
-  //   // to ensure file exists
-  //   if (event.target.file && event.target.files.length === 1) {
-  //     const pickedFile = event.target.files[0];
-  //     setFile(pickedFile);
-  //     setIsValid(true); // doesn't update immediate. it schedules state update.
-  //     fileIsValid = true;
-  //   } else {
-  //     setIsValid(false);
-  //     fileIsValid = false;
-  //   }
-  //   // forward picked file and validity information..
-  //   // can't forward isValid it will be old isValid value.
-  //   props.onInput(props.id, pickedFile, fileIsValid);
-  // };
-
-  // // to open built in file picker.
-  // // have to get access to input element.
-  // const pickImageHandler = () => {
-  //   // to open up file picker.
-  //   filePickerRef.current.click();
-  // };
-
-  // classes are available globally not scoped to a component.
-  // using form-control whose style is defined in Input.css.
-  // accept is a default attribute you can add on inputs of type="file"
   return (
     <div className='form-control'>
       <input
@@ -107,17 +91,22 @@ const ImageUpload = (props) => {
         accept='.jpg, .png, .jpeg'
         onChange={pickedHandler}
       />
-      {/* can customized where the image upload picker should be placed. */}
       <div className={`image-upload ${props.center && 'center'}`}>
-        <div className='image-upload_preview'>
+        <div className='image-upload__preview'>
           {previewUrl && <img src={previewUrl} alt='Preview' />}
           {!previewUrl && <p>Please pick an image.</p>}
         </div>
         <Button type='button' onClick={pickImageHandler}>
           PICK IMAGE
         </Button>
+        {errorMessage && (
+          <p className='image-upload__error'>{errorMessage}</p>
+        )}
+        {!isValid && !errorMessage && <p>{props.errorText}</p>}
+        <p className='image-upload__info'>
+          Maximum file size: {MAX_FILE_SIZE / 1024}KB | Supported: JPG, PNG
+        </p>
       </div>
-      {!isValid && <p>{props.errorText}</p>}
     </div>
   );
 };

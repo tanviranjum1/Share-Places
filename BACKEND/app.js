@@ -1,3 +1,6 @@
+// Load environment variables first
+require('dotenv').config();
+
 // store the imported object in the express constant.
 const express = require('express');
 const path = require('path');
@@ -26,8 +29,9 @@ app.use('/uploads/images', express.static(path.join('uploads', 'images')));
 //register middleware with .use. so later response sent by the routes below have the header
 app.use((req, res, next) => {
   // next() to make request continue it's journey to other middleware.
-  ///* to keep it open up for any domain.
-  res.setHeader('Access-Control-Allow-Origin', '*');
+  // Use environment variable for CORS origin or fallback to '*'
+  const corsOrigin = process.env.CORS_ORIGIN || '*';
+  res.setHeader('Access-Control-Allow-Origin', corsOrigin);
   res.setHeader(
     'Access-Control-Allow-Headers',
     'Origin, X-Requested-With, Content-Type, Accept, Authorization'
@@ -73,13 +77,17 @@ app.use((error, req, res, next) => {
 });
 
 // returns promise
+const mongoUri = process.env.MONGODB_URI || `mongodb+srv://${process.env.DB_USER}:${process.env.DB_PASSWORD}@cluster0.ttq28tg.mongodb.net/${process.env.DB_NAME}?retryWrites=true&w=majority`;
+
 mongoose
-  .connect(
-    `mongodb+srv://${process.env.DB_USER}:${process.env.DB_PASSWORD}@cluster0.ttq28tg.mongodb.net/${process.env.DB_NAME}?retryWrites=true&w=majority`
-  )
+  .connect(mongoUri)
   .then(() => {
-    app.listen(process.env.PORT || 6300);
+    const port = process.env.PORT || 6300;
+    app.listen(port, () => {
+      console.log(`Server running on port ${port}`);
+      console.log(`Environment: ${process.env.NODE_ENV || 'development'}`);
+    });
   })
   .catch((err) => {
-    console.log(err);
+    console.log('MongoDB connection error:', err);
   });

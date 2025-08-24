@@ -8,9 +8,14 @@ const PlaceList = (props) => {
   if (props.items.length === 0) {
     return (
       <div className='place-list center'>
-        <Card>
-          <h2>No places found. Maybe create one?</h2>
-          <Button to='/places/new'>Share Place</Button>
+        <Card className="card--glass card--padded">
+          <h2 style={{ color: 'white', marginBottom: '1rem' }}>No places found. Maybe create one?</h2>
+          <p style={{ color: 'rgba(255, 255, 255, 0.8)', marginBottom: '2rem' }}>
+            Start sharing your favorite places with the community!
+          </p>
+          <Button to='/places/new' className="button--big">
+            <span role="img" aria-label="sparkles">🌟</span> Share Place
+          </Button>
         </Card>
       </div>
     );
@@ -18,21 +23,23 @@ const PlaceList = (props) => {
 
   // forwARD ON DELETE PLACE FROM uSERPLACES TO PLACEITEM.
   return (
-    <ul className='place-list'>
-      {props.items.map((place) => (
-        <PlaceItem
-          key={place.id}
-          id={place.id}
-          image={place.image}
-          title={place.title}
-          description={place.description}
-          address={place.address}
-          creatorId={place.creator}
-          coordinates={place.coordinates}
-          onDelete={props.onDeletePlace}
-        />
-      ))}
-    </ul>
+    <div className="container">
+      <div className="places-grid">
+        {props.items.map((place) => (
+          <PlaceItem
+            key={place.id}
+            id={place.id}
+            image={place.image}
+            title={place.title}
+            description={place.description}
+            address={place.address}
+            creatorId={place.creator}
+            coordinates={place.location}
+            onDelete={props.onDeletePlace}
+          />
+        ))}
+      </div>
+    </div>
   );
 };
 

@@ -10,25 +10,30 @@ const UsersList = (props) => {
   if (props.items.length === 0) {
     return (
       <div className='center'>
-        <Card>
-          <h2>No users found.</h2>
+        <Card className="card--glass card--padded">
+          <h2 style={{ color: 'white', marginBottom: '1rem' }}>No users found.</h2>
+          <p style={{ color: 'rgba(255, 255, 255, 0.8)' }}>
+            Be the first to join our community and start sharing amazing places!
+          </p>
         </Card>
       </div>
     );
   }
   return (
-    <ul>
-      {props.items.map((user) => (
-        // places will contain the num of places the user created.
-        <UserItem
-          key={user.id}
-          id={user.id}
-          image={user.image}
-          name={user.name}
-          placeCount={user.places.length}
-        />
-      ))}
-    </ul>
+    <div className="container">
+      <div className="users-grid">
+        {props.items.map((user) => (
+          // places will contain the num of places the user created.
+          <UserItem
+            key={user.id}
+            id={user.id}
+            image={user.image}
+            name={user.name}
+            placeCount={user.places.length}
+          />
+        ))}
+      </div>
+    </div>
   );
 };
 

@@ -1,0 +1,25 @@
+{
+  "name": "share-places",
+  "version": "1.0.0",
+  "description": "Share Places - Full Stack Application",
+  "main": "index.js",
+  "scripts": {
+    "dev": "concurrently \"npm run server\" \"npm run client\"",
+    "server": "cd BACKEND && npm start",
+    "client": "cd FRONTEND && set NODE_OPTIONS=--openssl-legacy-provider && npm start",
+    "install-all": "npm install && cd BACKEND && npm install && cd ../FRONTEND && npm install",
+    "build": "cd FRONTEND && npm run build"
+  },
+  "keywords": [
+    "react",
+    "node",
+    "express",
+    "mongodb"
+  ],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "concurrently": "^8.2.2"
+  }
+}
+

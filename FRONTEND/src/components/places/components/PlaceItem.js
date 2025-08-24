@@ -17,11 +17,11 @@ const PlaceItem = (props) => {
 
   const [showMap, setShowMap] = useState(false);
   const [showConfirmModal, setShowConfirmModal] = useState(false);
+  const [imageError, setImageError] = useState(false);
 
   const openMapHandler = () => setShowMap(true);
   // executed when we click the backdrop.
   const closeMapHandler = () => setShowMap(false);
-  console.log(props.coordinates);
 
   const showDeleteWarningHandler = () => {
     setShowConfirmModal(true);
@@ -29,6 +29,18 @@ const PlaceItem = (props) => {
 
   const cancelDeleteHandler = () => {
     setShowConfirmModal(false);
+  };
+
+  const handleImageError = () => {
+    setImageError(true);
+  };
+
+  const getImageSrc = () => {
+    if (imageError) {
+      // Return a default place image
+      return 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgdmlld0JveD0iMCAwIDQwMCAzMDAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSI0MDAiIGhlaWdodD0iMzAwIiBmaWxsPSIjMTA5ODgxIi8+CjxjaXJjbGUgY3g9IjIwMCIgY3k9IjEwMCIgcj0iNDAiIGZpbGw9IndoaXRlIi8+CjxwYXRoIGQ9Ik0xMDAgMjAwQzEwMCAxNzguOTU0MyAxMTguOTU0MyAxNjAgMTQwIDE2MEgyNjBDMjgxLjA0NTcgMTYwIDMwMCAxNzguOTU0MyAzMDAgMjAwVjI0MEgxMDBWMjAwWiIgZmlsbD0id2hpdGUiLz4KPHN2ZyB4PSIxMDAiIHk9IjEwMCIgd2lkdGg9IjIwMCIgaGVpZ2h0PSIxMDAiIHZpZXdCb3g9IjAgMCAyMDAgMTAwIiBmaWxsPSJub25lIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciPgo8cGF0aCBkPSJNMTAgMjBDMTAgMTMuNDMxNSAxMy40MzE1IDEwIDIwIDEwSDE4MEMxODYuNTY5IDEwIDE5MCAxMy40MzE1IDE5MCAyMFY4MEgxMFYyMFoiIGZpbGw9IndoaXRlIi8+CjxwYXRoIGQ9Ik0yMCAzMEgxODBWNTBIMjBWMzBaIiBmaWxsPSIjMTA5ODgxIi8+Cjwvc3ZnPgo8L3N2Zz4K';
+    }
+    return `${process.env.REACT_APP_ASSET_URL}/${props.image}`;
   };
 
   const confirmDeleteHandler = async () => {
@@ -97,28 +109,34 @@ const PlaceItem = (props) => {
         <Card className='place-item__content'>
           {isLoading && <LoadingSpinner asOverlay />}
           <div className='place-item__image'>
+            <div className='place-item__location-badge'>
+              <span role="img" aria-label="pin">📍</span> {props.address.split(',')[0]}
+            </div>
             <img
-              src={`${process.env.REACT_APP_ASSET_URL}/${props.image}`}
+              src={getImageSrc()}
               alt={props.title}
+              onError={handleImageError}
             />
           </div>
           <div className='place-item__info'>
             <h2>{props.title}</h2>
-            <h2>{props.address}</h2>
+            <h3>{props.address}</h3>
             <p>{props.description}</p>
           </div>
           <div className='place-item__actions'>
             {/* add inverse prop to make it look better */}
             <Button inverse onClick={openMapHandler}>
-              VIEW ON MAP
+              <span role="img" aria-label="map">🗺️</span> VIEW ON MAP
             </Button>
             {/* to to redirect user to a page that allows to edit. */}
             {auth.userId === props.creatorId && (
-              <Button to={`/places/${props.id}`}>EDIT</Button>
+              <Button to={`/places/${props.id}`}>
+                <span role="img" aria-label="pencil">✏️</span> EDIT
+              </Button>
             )}
             {auth.userId === props.creatorId && (
               <Button danger onClick={showDeleteWarningHandler}>
-                DELETE
+                <span role="img" aria-label="trash">🗑️</span> DELETE
               </Button>
             )}
           </div>
