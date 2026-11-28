@@ -7,13 +7,7 @@ const Place = require('../models/place');
 const User = require('../models/user');
 const fs = require('fs');
 
-// const uuid = require('uuid/v4');
-const uuid = require('uuid');
-const e = require('express');
-
 const { validationResult } = require('express-validator');
-const mongoose = require('mongoose');
-const place = require('../models/place');
 
 const getPlacesById = async (req, res, next) => {
   // console.log('GET Request in Places');
@@ -26,11 +20,9 @@ const getPlacesById = async (req, res, next) => {
     place = await Place.findById(placeId);
     // place is mongoose objec.t
   } catch (err) {
-    // if get request problem. ex: missing info.
-    const error = new HttpError(
-      'Something went wrong, couldnot finda  place',
-      500
-    );
+    const error = err.name === 'CastError'
+      ? new HttpError('Could not find a place for the provided id', 404)
+      : new HttpError('Fetching the place failed, please try again later', 500);
     return next(error);
   }
 
@@ -86,15 +78,11 @@ const getPlacesByUserId = async (req, res, next) => {
   try {
     userWithPlaces = await User.findById(userId).populate('places');
   } catch (err) {
-    const error = new HttpError(
-      'Fetching places failed, please try again later.',
-      500
-    );
-    return next(error);
+    return next(new HttpError('Could not find user for the provided id', 404));
   }
 
   // if (!places || places.length==0)
-  if (!userWithPlaces || userWithPlaces.length === 0) {
+  if (!userWithPlaces) {
     // const error = new Error('Could not find a place for the provided user Id');
     // error.code = 404;
     // return next(error); // forward to next error handling middleware. // return to make sure the code after if block doesn't run.
@@ -124,16 +112,17 @@ const createPlace = async (req, res, next) => {
     );
   }
 
+  if (!req.file) {
+    return next(new HttpError('Please provide a place image', 422));
+  }
+
   const { title, description, address } = req.body;
-  console.log('Creating place with address:', address);
 
   // this might throw error.
   let coordinates;
   try {
     coordinates = await getCoordsForAddress(address);
-    console.log('Generated coordinates:', coordinates);
   } catch (error) {
-    console.error('Error in geocoding:', error);
     // forward error. return code after doesn't run.
     return next(error);
   }
@@ -155,12 +144,11 @@ const createPlace = async (req, res, next) => {
     description,
     address,
     location: coordinates,
-    image: req.file.path,
+    image: req.file.path.replace(/\\/g, '/'),
     // 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/10/Empire_State_Building_%28aerial_view%29.jpg/400px-Empire_State_Building_%28aerial_view%29.jpg', // => File Upload module, will be replaced with real image url
     creator: req.userData.userId,
   });
 
-  console.log('Created place object:', createdPlace);
 
   let user;
   try {
@@ -176,24 +164,19 @@ const createPlace = async (req, res, next) => {
     const error = new HttpError('Could not find user for provided id', 404);
     return next(error);
   }
-  console.log(user);
   //store or create new doc with user id.
   // add place id to corresponding user.
 
   try {
     // current session when creating place.
-    const sess = await mongoose.startSession();
-    // start transaction
-    sess.startTransaction();
-    await createdPlace.save({ session: sess });
-    // make sure place id stored in user. access places property. push method in mongoose.
-    // push  method used by mongoose to establish conn between place and user behind the scene.
-    user.places.push(createdPlace);
-    await user.save({ session: sess });
-    await sess.commitTransaction(); // at this point changes are saved in db.
-    console.log('Place saved successfully with coordinates:', createdPlace.location);
+    // Use regular document writes so local standalone MongoDB works too.
+    await createdPlace.save();
+    user.places.push(createdPlace._id);
+    await user.save();
   } catch (err) {
-    console.error('Error saving place:', err);
+    if (createdPlace._id) {
+      await Place.findByIdAndDelete(createdPlace._id).catch(() => {});
+    }
     // either db down or db validation failed.
     const error = new HttpError(
       'Creating a place failed, please try again.',
@@ -206,12 +189,11 @@ const createPlace = async (req, res, next) => {
   //added with push or unshift method.
   // DUMMY_PLACES.push(createdPlace);
 
-  res.status(201).json({ place: createdPlace });
+  res.status(201).json({ place: createdPlace.toObject({ getters: true }) });
 };
 
 const updatePlace = async (req, res, next) => {
   const errors = validationResult(req);
-  console.log('errors: ', errors);
   if (!errors.isEmpty()) {
     return next(
       new HttpError('Invalid inputs passed, please check your data.', 422)
@@ -232,6 +214,10 @@ const updatePlace = async (req, res, next) => {
     return next(error);
   }
 
+  if (!place) {
+    return next(new HttpError('Could not find place for the provided id', 404));
+  }
+
   // 401 is authorization error.
   if (place.creator.toString() !== req.userData.userId) {
     const error = new HttpError('You are not allowed to edit this place.', 401);
@@ -244,24 +230,17 @@ const updatePlace = async (req, res, next) => {
 
   // If address is provided and has changed, update coordinates
   if (address && address !== place.address) {
-    console.log('Address changed, updating coordinates. Old:', place.address, 'New:', address);
-    
     try {
       const coordinates = await getCoordsForAddress(address);
-      console.log('New coordinates generated:', coordinates);
-      
       place.address = address;
       place.location = coordinates;
     } catch (error) {
-      console.error('Error updating coordinates:', error);
-      // Continue with the update even if geocoding fails
-      place.address = address;
+      return next(error);
     }
   }
 
   try {
     await place.save();
-    console.log('Place updated successfully with new coordinates:', place.location);
   } catch (err) {
     const error = new HttpError(
       'Something went wrong, could not update place.',
@@ -338,6 +317,10 @@ const deletePlace = async (req, res, next) => {
     return next(error);
   }
 
+  if (!place.creator) {
+    return next(new HttpError('Could not find the place owner', 404));
+  }
+
   //id getter gives stirng.
   if (place.creator.id !== req.userData.userId) {
     const error = new HttpError(
@@ -350,16 +333,13 @@ const deletePlace = async (req, res, next) => {
   const imagePath = place.image; // access image key.
 
   try {
-    const sess = await mongoose.startSession();
-    sess.startTransaction();
-    await place.remove({ session: sess });
-    // access place stored in creator.
-    //access places array.
-    //remove place from user
-    place.creator.places.pull(place); // automatically removes the id internally.
-    await place.creator.save({ session: sess });
-    await sess.commitTransaction();
+    const creator = place.creator;
+    creator.places.pull(place._id);
+    await creator.save();
+    await place.deleteOne();
   } catch (err) {
+    place.creator.places.addToSet(place._id);
+    await place.creator.save().catch(() => {});
     const error = new HttpError(
       'Something went wrong, could not delete place',
       500
@@ -369,7 +349,7 @@ const deletePlace = async (req, res, next) => {
 
   //to delete the place iamge.
   fs.unlink(imagePath, (err) => {
-    console.log(err);
+    if (err && err.code !== 'ENOENT') console.error('Could not remove place image:', err);
   });
 
   res.status(200).json({ message: 'Deleted place.' });

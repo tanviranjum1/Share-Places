@@ -14,7 +14,6 @@ mongoose.set('strictQuery', true);
 const placesRoutes = require('./routes/places-route');
 const usersRoutes = require('./routes/users-routes');
 const HttpError = require('./models/http-error');
-const { route } = require('./routes/places-route');
 
 const app = express();
 
@@ -37,6 +36,7 @@ app.use((req, res, next) => {
     'Origin, X-Requested-With, Content-Type, Accept, Authorization'
   );
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PATCH, DELETE');
+  if (req.method === 'OPTIONS') return res.sendStatus(204);
   next();
 });
 
@@ -71,23 +71,38 @@ app.use((error, req, res, next) => {
     // forward the error.
     return next(error);
   }
-  res.status(error.code || 500);
+  const statusCode = Number.isInteger(error.code)
+    ? error.code
+    : Number.isInteger(error.status)
+      ? error.status
+      : error.name === 'MulterError'
+        ? 422
+        : 500;
+  res.status(statusCode);
   // if no message property or  undefined or falsy value in the message property of error object.
   res.json({ message: error.message || 'An unknown error occured' });
 });
 
 // returns promise
-const mongoUri = process.env.MONGODB_URI || `mongodb+srv://${process.env.DB_USER}:${process.env.DB_PASSWORD}@cluster0.ttq28tg.mongodb.net/${process.env.DB_NAME}?retryWrites=true&w=majority`;
+const mongoUri = process.env.MONGODB_URI || (process.env.DB_USER && process.env.DB_PASSWORD
+  ? `mongodb+srv://${encodeURIComponent(process.env.DB_USER)}:${encodeURIComponent(process.env.DB_PASSWORD)}@cluster0.ttq28tg.mongodb.net/${process.env.DB_NAME || 'share-places'}?retryWrites=true&w=majority`
+  : 'mongodb://127.0.0.1:27017/share-places');
+
+if (!process.env.JWT_KEY) {
+  console.error('JWT_KEY is required. Set it in BACKEND/.env before starting the server.');
+  process.exit(1);
+}
 
 mongoose
   .connect(mongoUri)
   .then(() => {
     const port = process.env.PORT || 6300;
-    app.listen(port, () => {
+    app.listen(port, process.env.HOST || '0.0.0.0', () => {
       console.log(`Server running on port ${port}`);
       console.log(`Environment: ${process.env.NODE_ENV || 'development'}`);
     });
   })
   .catch((err) => {
-    console.log('MongoDB connection error:', err);
+    console.error('MongoDB connection error:', err.message);
+    process.exitCode = 1;
   });

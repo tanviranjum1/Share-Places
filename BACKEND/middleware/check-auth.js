@@ -15,7 +15,9 @@ module.exports = (req, res, next) => {
   }
 
   try {
-    const token = req.headers.authorization.split(' ')[1]; // Authorization: 'Bearer TOKEN'
+    const authorization = req.headers.authorization || '';
+    const [scheme, token] = authorization.split(' ');
+    if (scheme !== 'Bearer') throw new Error('Authentication failed');
     if (!token) {
       throw new Error('Authentication failed');
     }

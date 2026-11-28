@@ -34,7 +34,7 @@ export const useHttpClient = () => {
 
         // parse the response body by. because most api takes in json format data.
         // this iis actual data in response body.
-        const responseData = await response.json();
+        const responseData = await response.json().catch(() => ({}));
 
         // keeps every request controller except for the controller which was used in the request.
         // so not having any old request controller.
@@ -50,7 +50,10 @@ export const useHttpClient = () => {
         // return data. component that handle can use that data.
         return responseData;
       } catch (err) {
-        setError(err.message);
+        activeHttpRequests.current = activeHttpRequests.current.filter(
+          (reqCtrll) => reqCtrll !== httpAbortCtrll
+        );
+        if (err.name !== 'AbortError') setError(err.message || 'Request failed');
         setIsLoading(false);
         throw err;
       }

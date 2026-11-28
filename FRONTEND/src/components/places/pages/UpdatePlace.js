@@ -13,6 +13,7 @@ import { useHttpClient } from '../../shared/hooks/http-hook';
 import LoadingSpinner from '../../shared/UIElements/LoadingSpinner';
 import ErrorModal from '../../shared/UIElements/ErrorModal';
 import { AuthContext } from '../../shared/context/auth-context';
+import { API_URL } from '../../shared/util/api-config';
 
 const UpdatePlace = () => {
   const auth = useContext(AuthContext);
@@ -43,7 +44,7 @@ const UpdatePlace = () => {
     const fetchPlace = async () => {
       try {
         const responseData = await sendRequest(
-          process.env.REACT_APP_BACKEND_URL + `/places/${placeId}`
+          API_URL + `/places/${placeId}`
         );
         setLoadedPlace(responseData.place);
         setFormData(
@@ -72,7 +73,7 @@ const UpdatePlace = () => {
     event.preventDefault();
     try {
       await sendRequest(
-        process.env.REACT_APP_BACKEND_URL + `/places/${placeId}`,
+        API_URL + `/places/${placeId}`,
         'PATCH',
         JSON.stringify({
           title: formState.inputs.title.value,

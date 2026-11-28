@@ -2,6 +2,7 @@ import React from 'react';
 import './UserItem.css';
 import { Link } from 'react-router-dom';
 import Avatar from '../../shared/UIElements/Avatar';
+import { assetUrl } from '../../shared/util/api-config';
 import Card from '../../shared/UIElements/Card';
 
 const UserItem = (props) => {
@@ -11,7 +12,7 @@ const UserItem = (props) => {
         <Link to={`/${props.id}/places`}>
           <div className='user-item__image'>
             <Avatar
-              image={`${process.env.REACT_APP_ASSET_URL}/${props.image}`}
+              image={assetUrl(props.image)}
               alt={props.name}
             />
             <div className='user-item__overlay'>

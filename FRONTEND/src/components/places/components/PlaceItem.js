@@ -8,6 +8,7 @@ import { AuthContext } from '../../shared/context/auth-context';
 import { useHttpClient } from '../../shared/hooks/http-hook';
 import ErrorModal from '../../shared/UIElements/ErrorModal';
 import LoadingSpinner from '../../shared/UIElements/LoadingSpinner';
+import { API_URL, assetUrl } from '../../shared/util/api-config';
 
 const PlaceItem = (props) => {
   const auth = useContext(AuthContext);
@@ -40,7 +41,7 @@ const PlaceItem = (props) => {
       // Return a default place image
       return 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgdmlld0JveD0iMCAwIDQwMCAzMDAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSI0MDAiIGhlaWdodD0iMzAwIiBmaWxsPSIjMTA5ODgxIi8+CjxjaXJjbGUgY3g9IjIwMCIgY3k9IjEwMCIgcj0iNDAiIGZpbGw9IndoaXRlIi8+CjxwYXRoIGQ9Ik0xMDAgMjAwQzEwMCAxNzguOTU0MyAxMTguOTU0MyAxNjAgMTQwIDE2MEgyNjBDMjgxLjA0NTcgMTYwIDMwMCAxNzguOTU0MyAzMDAgMjAwVjI0MEgxMDBWMjAwWiIgZmlsbD0id2hpdGUiLz4KPHN2ZyB4PSIxMDAiIHk9IjEwMCIgd2lkdGg9IjIwMCIgaGVpZ2h0PSIxMDAiIHZpZXdCb3g9IjAgMCAyMDAgMTAwIiBmaWxsPSJub25lIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciPgo8cGF0aCBkPSJNMTAgMjBDMTAgMTMuNDMxNSAxMy40MzE1IDEwIDIwIDEwSDE4MEMxODYuNTY5IDEwIDE5MCAxMy40MzE1IDE5MCAyMFY4MEgxMFYyMFoiIGZpbGw9IndoaXRlIi8+CjxwYXRoIGQ9Ik0yMCAzMEgxODBWNTBIMjBWMzBaIiBmaWxsPSIjMTA5ODgxIi8+Cjwvc3ZnPgo8L3N2Zz4K';
     }
-    return `${process.env.REACT_APP_ASSET_URL}/${props.image}`;
+    return assetUrl(props.image);
   };
 
   const confirmDeleteHandler = async () => {
@@ -50,7 +51,7 @@ const PlaceItem = (props) => {
     // null for no body.
     try {
       await sendRequest(
-        process.env.REACT_APP_BACKEND_URL + `/places/${props.id}`,
+        API_URL + `/places/${props.id}`,
         'DELETE',
         null,
         {

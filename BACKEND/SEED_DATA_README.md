@@ -1,5 +1,19 @@
 # Database Seed Data for Share Places
 
+## Safe local manual-test data
+
+Use the guarded, idempotent seed for manual testing:
+
+```powershell
+Copy-Item .env.example .env.manual-test
+# Confirm MONGODB_URI is mongodb://127.0.0.1:27017/share_places_manual_test
+npm run seed:manual-test
+```
+
+This command refuses non-local hosts or any database name other than `share_places_manual_test`. It upserts three user accounts and three places without clearing other records. Each account has the application's only supported role, `user`. Generated passwords are stored under `%LOCALAPPDATA%\SharePlaces\manual-test-credentials.json`, outside the repository. Run `npm run dev` from the repository root to start the app against this local configuration.
+
+The legacy `seed`, `seed:minimal`, and `seed:extended` scripts below delete users and places from the database selected by `BACKEND/.env`; keep them away from production or databases with valuable data.
+
 This directory contains seed data scripts to populate your Share Places database with sample data for testing and development purposes.
 
 ## 📁 Available Seed Scripts
@@ -240,10 +254,9 @@ exit
 
 ## 📝 Development Workflow
 
-1. **Initial Setup**: Run `npm run seed:minimal` for quick testing
-2. **Feature Development**: Use `npm run seed` for standard testing
-3. **Comprehensive Testing**: Use `npm run seed:extended` for full feature testing
-4. **Production**: Never run seed scripts on production databases
+1. **Initial Setup**: Run `npm run seed:manual-test` against the guarded local database.
+2. **Repeat Setup**: Run the same command; its dedicated records are upserted without clearing other users or places.
+3. **Production or valuable databases**: Do not run the legacy seed commands; they delete user and place collections.
 
 ## 🤝 Contributing
 

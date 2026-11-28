@@ -3,6 +3,7 @@ import UsersList from '../components/UsersList';
 import ErrorModal from '../../shared/UIElements/ErrorModal';
 import LoadingSpinner from '../../shared/UIElements/LoadingSpinner';
 import { useHttpClient } from '../../shared/hooks/http-hook';
+import { API_URL } from '../../shared/util/api-config';
 
 const Users = () => {
   const { isLoading, error, sendRequest, clearError } = useHttpClient();
@@ -14,7 +15,7 @@ const Users = () => {
     const fetchUsers = async () => {
       try {
         const responseData = await sendRequest(
-          process.env.REACT_APP_BACKEND_URL + '/users'
+          API_URL + '/users'
         );
 
         setLoadedUsers(responseData.users);
@@ -37,7 +38,7 @@ const Users = () => {
             marginBottom: '1rem',
             fontFamily: 'Poppins, sans-serif'
           }}>
-            🌍 Explore Places
+            <><span role='img' aria-label='globe'>&#127757;</span> Explore Places</>
           </h1>
           <p style={{ 
             fontSize: '1.2rem', 

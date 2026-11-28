@@ -4,8 +4,10 @@
   "description": "",
   "main": "app.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
-    "start": "nodemon app.js",
+    "test": "node --test test/core.test.js",
+    "start": "nodemon start-local.js",
+    "seed:manual-test": "node seed-manual-test.js",
+    "smoke:manual-test": "node smoke-manual-test.js",
     "seed": "node seed-data.js",
     "seed:extended": "node seed-data-extended.js",
     "seed:minimal": "node seed-data-minimal.js"
@@ -23,9 +25,9 @@
     "mongoose": "^6.8.0",
     "mongoose-unique-validator": "^3.1.0",
     "multer": "^1.4.5-lts.1",
-    "uuid": "^9.0.0"
+    "uuid": "^11.1.1"
   },
   "devDependencies": {
-    "nodemon": "^2.0.20"
+    "nodemon": "^3.1.14"
   }
 }

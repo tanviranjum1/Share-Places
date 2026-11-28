@@ -1,8 +1,8 @@
 const axios = require('axios');
+const HttpError = require('../models/http-error');
 
 async function getCoordsForAddress(address) {
   try {
-    console.log('Geocoding address:', address);
     
     // Add a small delay to respect rate limits
     await new Promise(resolve => setTimeout(resolve, 100));
@@ -14,11 +14,11 @@ async function getCoordsForAddress(address) {
       address.split(',').slice(0, 2).join(','), // First two parts
       address.split(',').slice(-2).join(',') // Last two parts
     ];
+    let providerFailed = false;
     
     for (const variation of addressVariations) {
       try {
         const url = `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(variation)}&limit=1`;
-        console.log('Trying geocoding URL:', url);
         
         const response = await axios.get(url, {
           headers: {
@@ -27,21 +27,16 @@ async function getCoordsForAddress(address) {
           timeout: 10000
         });
 
-        console.log('Geocoding response status:', response.status);
-        console.log('Geocoding response data length:', response.data.length);
-
         if (response.data && response.data.length > 0) {
           const location = response.data[0];
           const coordinates = {
             lat: parseFloat(location.lat),
             lng: parseFloat(location.lon)
           };
-          console.log('Geocoding successful with variation:', variation);
-          console.log('Coordinates:', coordinates);
           return coordinates;
         }
       } catch (error) {
-        console.error('Error with variation:', variation, error.message);
+        providerFailed = true;
         continue;
       }
       
@@ -49,23 +44,13 @@ async function getCoordsForAddress(address) {
       await new Promise(resolve => setTimeout(resolve, 200));
     }
     
-    console.log('No results found for any variation of address:', address);
-    // Fallback coordinates if geocoding fails
-    return {
-      lat: 40.7484474,
-      lng: -73.9871516,
-    };
-  } catch (error) {
-    console.error('Geocoding error:', error.message);
-    if (error.response) {
-      console.error('Response status:', error.response.status);
-      console.error('Response data:', error.response.data);
+    if (providerFailed) {
+      throw new HttpError('Address lookup is temporarily unavailable. Please try again.', 503);
     }
-    // Fallback coordinates if geocoding fails
-    return {
-      lat: 40.7484474,
-      lng: -73.9871516,
-    };
+    throw new HttpError('Address could not be located. Please check it and try again.', 422);
+  } catch (error) {
+    if (error instanceof HttpError) throw error;
+    throw new HttpError('Address lookup is temporarily unavailable. Please try again.', 503);
   }
 }
 

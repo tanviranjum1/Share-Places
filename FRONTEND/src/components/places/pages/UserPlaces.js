@@ -6,6 +6,7 @@ import PlaceList from '../components/PlaceList';
 import { useHttpClient } from '../../shared/hooks/http-hook';
 import ErrorModal from '../../shared/UIElements/ErrorModal';
 import LoadingSpinner from '../../shared/UIElements/LoadingSpinner';
+import { API_URL } from '../../shared/util/api-config';
 
 const UserPlaces = () => {
   const [loadedPlaces, setLoadedPlaces] = useState();
@@ -20,22 +21,12 @@ const UserPlaces = () => {
     const fetchPlaces = async () => {
       try {
         const responseData = await sendRequest(
-          process.env.REACT_APP_BACKEND_URL + `/places/user/${userId}`
+          API_URL + `/places/user/${userId}`
         );
         setLoadedPlaces(responseData.places);
         
-        // Get user name from the first place if available
-        if (responseData.places && responseData.places.length > 0) {
-          // Fetch user details to get the name
-          try {
-            const userResponse = await sendRequest(
-              process.env.REACT_APP_BACKEND_URL + `/users/${userId}`
-            );
-            setUserName(userResponse.user.name);
-          } catch (err) {
-            setUserName('User');
-          }
-        }
+        const userResponse = await sendRequest(API_URL + `/users/${userId}`);
+        setUserName(userResponse.user.name);
       } catch (err) {}
     };
     fetchPlaces();
@@ -62,7 +53,7 @@ const UserPlaces = () => {
             marginBottom: '1rem',
             fontFamily: 'Poppins, sans-serif'
           }}>
-            📍 {userName}'s Places
+            <><span role='img' aria-label='location pin'>&#128205;</span> {userName}'s Places</>
           </h1>
           <p style={{ 
             fontSize: '1.1rem', 

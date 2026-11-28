@@ -206,7 +206,7 @@ Share-Places/
 ## 🚀 Installation & Setup
 
 ### Prerequisites
-- Node.js (v16 or higher)
+- Node.js (v18 or higher)
 - npm or yarn
 - MongoDB (local or cloud)
 
@@ -229,7 +229,7 @@ The project uses environment variables for configuration. Copy the example files
 #### Backend Environment Setup
 ```bash
 cd BACKEND
-cp .env.example .env
+cp .env.example .env.manual-test
 ```
 
 **BACKEND/.env Configuration:**
@@ -238,14 +238,8 @@ cp .env.example .env
 PORT=6300
 NODE_ENV=development
 
-# Database Configuration (Choose one option)
-# Option 1: Individual variables
-DB_USER=your_mongodb_username
-DB_PASSWORD=your_mongodb_password
-DB_NAME=share-places
-
-# Option 2: Full connection string (uncomment and use this instead)
-# MONGODB_URI=mongodb+srv://username:password@cluster.mongodb.net/share-places
+# Isolated local manual-test database. npm start refuses other targets.
+MONGODB_URI=mongodb://127.0.0.1:27017/share_places_manual_test
 
 # JWT Configuration
 JWT_KEY=your-super-secret-jwt-key-change-this-in-production
@@ -254,8 +248,7 @@ JWT_KEY=your-super-secret-jwt-key-change-this-in-production
 CORS_ORIGIN=http://localhost:3000
 
 # File Upload Configuration
-MAX_FILE_SIZE=5242880
-ALLOWED_FILE_TYPES=image/jpeg,image/png,image/gif
+MAX_FILE_SIZE=512000
 ```
 
 #### Frontend Environment Setup

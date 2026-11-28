@@ -14,6 +14,7 @@ import LoadingSpinner from '../../shared/UIElements/LoadingSpinner';
 import ErrorModal from '../../shared/UIElements/ErrorModal';
 import { useHttpClient } from '../../shared/hooks/http-hook';
 import ImageUpload from '../../shared/FormElements/ImageUpload';
+import { API_URL } from '../../shared/util/api-config';
 
 const Auth = () => {
   const auth = useContext(AuthContext);
@@ -44,7 +45,7 @@ const Auth = () => {
     if (isLoginMode) {
       try {
         const responseData = await sendRequest(
-          process.env.REACT_APP_BACKEND_URL + '/users/login',
+          API_URL + '/users/login',
           'POST',
           JSON.stringify({
             email: formState.inputs.email.value,
@@ -73,7 +74,7 @@ const Auth = () => {
       try {
         // fetch automatically sets the right header for formData - application/json.
         const responseData = await sendRequest(
-          process.env.REACT_APP_BACKEND_URL + '/users/signup',
+          API_URL + '/users/signup',
           'POST',
           formData
         );

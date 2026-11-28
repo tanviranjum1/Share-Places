@@ -1,4 +1,5 @@
 node_modules
+FRONTEND/build/
 
 FRONTEND/.env
 
@@ -13,10 +14,12 @@ FRONTEND/.env
 **/.env.development
 **/.env.test
 **/.env.production
+**/.env.manual-test
 
 # Keep example files
 !.env.example
 **/.env.example
+!**/.env.example
 
 # Prevent credential leakage
 BACKEND/nodemon.json

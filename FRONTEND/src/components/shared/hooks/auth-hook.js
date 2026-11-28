@@ -36,7 +36,7 @@ export const useAuth = () => {
 
   // because of useCallback it will never be recreated or infinite loop.
   const logout = useCallback(() => {
-    setToken(token);
+    setToken(null);
     setUserId(null);
     setTokenExpirationDate(null);
     localStorage.removeItem('userData');
@@ -59,7 +59,13 @@ export const useAuth = () => {
   }, [token, logout, tokenExpirationDate]);
 
   useEffect(() => {
-    const storedData = JSON.parse(localStorage.getItem('userData'));
+    let storedData;
+    try {
+      storedData = JSON.parse(localStorage.getItem('userData'));
+    } catch (err) {
+      localStorage.removeItem('userData');
+      return;
+    }
     // converts it to date object.
     if (
       storedData &&

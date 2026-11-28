@@ -13,6 +13,7 @@ import ErrorModal from '../../shared/UIElements/ErrorModal';
 import LoadingSpinner from '../../shared/UIElements/LoadingSpinner';
 import { useHistory } from 'react-router-dom';
 import ImageUpload from '../../shared/FormElements/ImageUpload';
+import { API_URL } from '../../shared/util/api-config';
 
 const NewPlace = () => {
   const auth = useContext(AuthContext);
@@ -54,7 +55,7 @@ const NewPlace = () => {
 
     try {
       await sendRequest(
-        process.env.REACT_APP_BACKEND_URL + '/places',
+        API_URL + '/places',
         'POST',
         formData,
         {

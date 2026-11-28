@@ -43,7 +43,7 @@ const MainNavigation = (props) => {
         </button>
         {/* to take us to the main page when we click title of the app. */}
         <h1 className='main-navigation__title'>
-          <Link to='/'>🌍 SharePlaces</Link>
+          <Link to='/'><span role='img' aria-label='globe'>&#127757;</span> SharePlaces</Link>
         </h1>
         <nav className='main-navigation__header-nav'>
           <NavLinks />

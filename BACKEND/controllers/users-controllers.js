@@ -21,6 +21,19 @@ const getUsers = async (req, res, next) => {
   res.json({ users: users.map((user) => user.toObject({ getters: true })) });
 };
 
+const getUserById = async (req, res, next) => {
+  let user;
+  try {
+    user = await User.findById(req.params.uid, '-password');
+  } catch (err) {
+    return next(new HttpError('Could not find user for the provided id', 404));
+  }
+  if (!user) {
+    return next(new HttpError('Could not find user for the provided id', 404));
+  }
+  res.json({ user: user.toObject({ getters: true }) });
+};
+
 // FOR IMMAGE:
 // link the file to user db and create image url.
 
@@ -31,6 +44,10 @@ const signup = async (req, res, next) => {
     return next(
       new HttpError('Invalid inputs passed, please check your inputs', 422)
     );
+  }
+
+  if (!req.file) {
+    return next(new HttpError('Please provide a profile image', 422));
   }
 
   const { name, email, password } = req.body;
@@ -66,7 +83,7 @@ const signup = async (req, res, next) => {
   const createdUser = new User({
     name,
     email,
-    image: req.file.path,
+    image: req.file.path.replace(/\\/g, '/'),
     password: hashedPassword,
     places: [], //starting value empty array.
   });
@@ -108,6 +125,10 @@ const signup = async (req, res, next) => {
 };
 
 const login = async (req, res, next) => {
+  const errors = validationResult(req);
+  if (!errors.isEmpty()) {
+    return next(new HttpError('Invalid email or password', 422));
+  }
   const { email, password } = req.body;
 
   // check email address valid or not.
@@ -177,5 +198,6 @@ const login = async (req, res, next) => {
 };
 
 exports.getUsers = getUsers;
+exports.getUserById = getUserById;
 exports.signup = signup;
 exports.login = login;

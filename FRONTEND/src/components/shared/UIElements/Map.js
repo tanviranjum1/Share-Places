@@ -12,7 +12,7 @@ const Map = (props) => {
     }
 
     // Check if center coordinates exist
-    if (!center || !center.lat || !center.lng) {
+    if (!center || !Number.isFinite(center.lat) || !Number.isFinite(center.lng)) {
       console.warn('Map: No valid coordinates provided, using fallback coordinates');
       return;
     }
@@ -45,7 +45,7 @@ const Map = (props) => {
   }, [center, zoom]);
 
   // Show message if no coordinates are available
-  if (!center || !center.lat || !center.lng) {
+  if (!center || !Number.isFinite(center.lat) || !Number.isFinite(center.lng)) {
     return (
       <div className="map-error">
         <p>Location coordinates not available</p>

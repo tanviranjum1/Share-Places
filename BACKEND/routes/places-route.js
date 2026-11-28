@@ -29,9 +29,9 @@ router.post(
   '/',
   fileUpload.single('image'), // look for key "image".
   [
-    check('title').not().isEmpty(),
-    check('description').isLength({ min: 5 }),
-    check('address').not().isEmpty(),
+    check('title').trim().not().isEmpty(),
+    check('description').trim().isLength({ min: 5 }),
+    check('address').trim().not().isEmpty(),
   ],
   placesControllers.createPlace
 );
@@ -39,7 +39,11 @@ router.post(
 // same path doesn't matter because this is patch request.
 router.patch(
   '/:pid',
-  [check('title').not().isEmpty(), check('description').isLength({ min: 5 })],
+  [
+    check('title').trim().not().isEmpty(),
+    check('description').trim().isLength({ min: 5 }),
+    check('address').trim().not().isEmpty(),
+  ],
   placesControllers.updatePlace
 );
 

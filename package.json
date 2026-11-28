@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "concurrently \"npm run server\" \"npm run client\"",
     "server": "cd BACKEND && npm start",
-    "client": "cd FRONTEND && set NODE_OPTIONS=--openssl-legacy-provider && npm start",
+    "client": "cd FRONTEND && set \"HOST=127.0.0.1\" && set \"REACT_APP_BACKEND_URL=http://localhost:6300/api\" && set \"REACT_APP_ASSET_URL=http://localhost:6300\" && set \"NODE_OPTIONS=--openssl-legacy-provider\" && npm start",
     "install-all": "npm install && cd BACKEND && npm install && cd ../FRONTEND && npm install",
     "build": "cd FRONTEND && npm run build"
   },
